@@ -1,0 +1,62 @@
+$timescale 1 us $end
+$scope module logic $end
+$var wire 1 a D0 $end
+$var wire 1 b D1 $end
+$var wire 1 c D2 $end
+$var wire 1 d D3 $end
+$var wire 1 e D4 $end
+$var wire 1 f D5 $end
+$var wire 1 g D6 $end
+$var wire 1 h D7 $end
+$upscope $end
+$enddefinitions $end
+#0
+0a
+0b
+0c
+1d
+0e
+0f
+0g
+0h
+#10998
+1b
+#110998
+0b
+#210998
+1b
+#310999
+0b
+#411000
+1b
+#511001
+0b
+#611002
+1b
+#710998
+0b
+#810998
+1b
+#910998
+0b
+#1010998
+1b
+#1110998
+0b
+#1210998
+1b
+#1310998
+0b
+#1410998
+1b
+#1510999
+0b
+#1610998
+1b
+#1710998
+0b
+#1810999
+1b
+#1911000
+0b
+#2000001

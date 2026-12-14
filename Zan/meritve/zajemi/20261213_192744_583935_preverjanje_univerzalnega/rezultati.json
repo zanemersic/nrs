@@ -1,0 +1,169 @@
+{
+  "protocol": "LA2",
+  "missed_slots": 0,
+  "max_lateness_us": 5,
+  "created_at": "2026-12-13T19:27:44.583935+01:00",
+  "profile": "univerzalno",
+  "sample_count": 2000,
+  "requested_step_us": 1000,
+  "duration_us": 2000001,
+  "min_gap_us": 998,
+  "max_gap_us": 1001,
+  "pull": "down",
+  "channels": [
+    {
+      "name": "D0",
+      "channel": 0,
+      "gpio": 0
+    },
+    {
+      "name": "D1",
+      "channel": 1,
+      "gpio": 1
+    },
+    {
+      "name": "D2",
+      "channel": 2,
+      "gpio": 2
+    },
+    {
+      "name": "D3",
+      "channel": 3,
+      "gpio": 3
+    },
+    {
+      "name": "D4",
+      "channel": 4,
+      "gpio": 6
+    },
+    {
+      "name": "D5",
+      "channel": 5,
+      "gpio": 7
+    },
+    {
+      "name": "D6",
+      "channel": 6,
+      "gpio": 10
+    },
+    {
+      "name": "D7",
+      "channel": 7,
+      "gpio": 11
+    }
+  ],
+  "signals": [
+    {
+      "name": "D0",
+      "initial": 0,
+      "final": 0,
+      "edge_count": 0,
+      "high_us": [],
+      "low_us": [],
+      "period_us": [],
+      "frequency_hz": null
+    },
+    {
+      "name": "D1",
+      "initial": 0,
+      "final": 0,
+      "edge_count": 20,
+      "high_us": [
+        100000,
+        100001,
+        100001,
+        99996,
+        100000,
+        100000,
+        100000,
+        100001,
+        100000,
+        100001
+      ],
+      "low_us": [
+        100000,
+        100001,
+        100001,
+        100000,
+        100000,
+        100000,
+        100000,
+        99999,
+        100001
+      ],
+      "period_us": [
+        200000,
+        200002,
+        200002,
+        199996,
+        200000,
+        200000,
+        200000,
+        200000,
+        200001
+      ],
+      "frequency_hz": 5.0
+    },
+    {
+      "name": "D2",
+      "initial": 0,
+      "final": 0,
+      "edge_count": 0,
+      "high_us": [],
+      "low_us": [],
+      "period_us": [],
+      "frequency_hz": null
+    },
+    {
+      "name": "D3",
+      "initial": 1,
+      "final": 1,
+      "edge_count": 0,
+      "high_us": [],
+      "low_us": [],
+      "period_us": [],
+      "frequency_hz": null
+    },
+    {
+      "name": "D4",
+      "initial": 0,
+      "final": 0,
+      "edge_count": 0,
+      "high_us": [],
+      "low_us": [],
+      "period_us": [],
+      "frequency_hz": null
+    },
+    {
+      "name": "D5",
+      "initial": 0,
+      "final": 0,
+      "edge_count": 0,
+      "high_us": [],
+      "low_us": [],
+      "period_us": [],
+      "frequency_hz": null
+    },
+    {
+      "name": "D6",
+      "initial": 0,
+      "final": 0,
+      "edge_count": 0,
+      "high_us": [],
+      "low_us": [],
+      "period_us": [],
+      "frequency_hz": null
+    },
+    {
+      "name": "D7",
+      "initial": 0,
+      "final": 0,
+      "edge_count": 0,
+      "high_us": [],
+      "low_us": [],
+      "period_us": [],
+      "frequency_hz": null
+    }
+  ],
+  "storage_note": "Mreza SR je 1 us; merilno locljivost dolocajo dejanski razmiki vzorcev."
+}

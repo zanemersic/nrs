@@ -1,0 +1,14 @@
+$timescale 1 us $end
+$scope module logic $end
+$var wire 1 a PE08 $end
+$upscope $end
+$enddefinitions $end
+#0
+1a
+#29979
+0a
+#129979
+1a
+#229979
+0a
+#300003

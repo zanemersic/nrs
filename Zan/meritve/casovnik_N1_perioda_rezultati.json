@@ -1,0 +1,84 @@
+{
+  "source": "casovnik_N1_perioda.vcd",
+  "sample_interval_ms": 1,
+  "capture_seconds": 30.0,
+  "metrics": {
+    "low_ms": {
+      "count": 149,
+      "min": 100.0,
+      "max": 100.0,
+      "mean": 100.0,
+      "target": 100,
+      "tolerance": 2,
+      "all_pass": true
+    },
+    "high_ms": {
+      "count": 150,
+      "min": 100.0,
+      "max": 100.0,
+      "mean": 100.0,
+      "target": 100,
+      "tolerance": 2,
+      "all_pass": true
+    },
+    "period_ms": {
+      "count": 149,
+      "min": 200.0,
+      "max": 200.0,
+      "mean": 200.0,
+      "target": 200,
+      "tolerance": 4,
+      "all_pass": true
+    }
+  },
+  "first_edges_us": [
+    [
+      0,
+      0
+    ],
+    [
+      59000,
+      1
+    ],
+    [
+      159000,
+      0
+    ],
+    [
+      259000,
+      1
+    ],
+    [
+      359000,
+      0
+    ],
+    [
+      459000,
+      1
+    ],
+    [
+      559000,
+      0
+    ],
+    [
+      659000,
+      1
+    ],
+    [
+      759000,
+      0
+    ],
+    [
+      859000,
+      1
+    ],
+    [
+      959000,
+      0
+    ],
+    [
+      1059000,
+      1
+    ]
+  ]
+}

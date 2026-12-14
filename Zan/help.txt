@@ -1,0 +1,348 @@
+ČASOVNIKI N1 - POMOČ PRI DELU IN ZAGOVORU
+========================================
+
+Projekt: /home/zan/Documents/FERI/casovnik
+STM32: STM32F3Discovery / STM32F303VCT6
+Merilnik: ESP32-C6, osem digitalnih vhodov, prikaz v PulseView
+
+1. NAJHITREJŠI POSTOPEK ZA ZAGOVOR
+---------------------------------
+Obe ploščici priklopi na USB. Poveži njuni masi GND.
+Želene digitalne signale STM32 poveži na merilne GPIO vhode ESP32.
+
+V terminalu:
+  cd /home/zan/Documents/FERI/casovnik
+  python meritve/capture.py
+
+Ko skripta vpraša, pritisni ENTER in izvedi preizkus: pritiskaj tipko,
+spreminjaj vhode ali opazuj izhode svojega programa. Zajem traja 30 sekund.
+ESP32 se izbere samodejno. Rezultati se shranijo in PulseView se odpre sam.
+Pri vsakem zagonu nastane nova mapa; prejšnji zajemi ostanejo ohranjeni.
+Zvočnih tonov ni.
+
+Ponovno odpri zadnji zajem brez nove meritve:
+  python meritve/capture.py --last
+
+2. KANALI UNIVERZALNEGA MERILNIKA
+--------------------------------
+Kanal v PulseView     Priklop ESP32
+  D0                   GPIO0
+  D1                   GPIO1
+  D2                   GPIO2
+  D3                   GPIO3
+  D4                   GPIO6
+  D5                   GPIO7
+  D6                   GPIO10
+  D7                   GPIO11
+  skupna masa           GND
+
+Na vsak vhod lahko priključiš drug digitalni signal STM32. Za merjenje
+drugih izhodov STM32 ni treba spreminjati ali ponovno nalagati merilnika.
+Privzeta imena D0-D7 označujejo kanale ESP32. Če želiš imena STM32 pinov,
+jih podaš z --names; merilnik povezav ne poimenuje po fizičnih oznakah STM32.
+
+Številke pomenijo GPIO, ne zaporedne številke nožic na konektorju.
+Merimo digitalni stanji 0/1 na 3,3-V signalih. Na ESP32 ne priklapljaj 5 V.
+GPIO12 in GPIO13 na ESP32-C6 uporabljamo za USB; za meritve uporabi zgornjih
+osem pinov. Ploščici napajamo vsako prek svojega USB; med njima povežemo
+GND in merilne signale. Med prestavljanjem kablov izključi napajanje.
+
+Vir za električne in USB priklope:
+  https://docs.espressif.com/projects/esp-idf/en/stable/esp32c6/api-reference/peripherals/gpio.html
+  https://www.espressif.com/sites/default/files/documentation/esp32-c6_datasheet_en.pdf
+
+3. PRIKLOPI ZA TO NALOGO N1
+---------------------------
+STM32F3Discovery      ESP32-C6       Univerzalni kanal
+  GND                  GND
+  PA0                  GPIO0          D0
+  PE8                  GPIO1          D1
+  PE9                  GPIO2          D2
+  PE10                 GPIO3          D3
+  PE15                 GPIO6          D4
+
+Preostali trije vhodi lahko merijo dodatne izhode, na primer:
+  PE11                 GPIO7          D5
+  PE12                 GPIO10         D6
+  PE13                 GPIO11         D7
+
+To so primeri razporeditve; zadnje tri lahko povežeš na druge signale.
+Če meriš drugi izhod, si zapomni njegov kanal ali ga poimenuj z --names.
+
+4. UKAZI ZA POLJUBNE MERITVE
+---------------------------
+Privzeti 30-sekundni zajem vseh osmih kanalov:
+  python meritve/capture.py
+
+Krajši zajem, na primer 10 sekund:
+  python meritve/capture.py --seconds 10
+
+Samo D0 in D1, poimenovana po dejansko povezanih pinah:
+  python meritve/capture.py --channels 0 1 --names PA5 PE11
+  V tem primeru poveži PA5 -> ESP32 GPIO0 in PE11 -> ESP32 GPIO1.
+
+Samo D4, torej GPIO6:
+  python meritve/capture.py --channels 4 --names PE15
+
+Lastno ime preizkusa:
+  python meritve/capture.py --name moj_preizkus
+
+Hitrejši zajem za PWM: 0,3 s s ciljnim korakom 10 us:
+  python meritve/capture.py --seconds 0.3 --step-us 10
+
+4-sekundni zajem s korakom 100 us:
+  python meritve/capture.py --seconds 4 --step-us 100
+
+Daljši zajem z avtomatsko prilagojenim korakom:
+  python meritve/capture.py --seconds 60
+  Pri 60 s skripta izbere približno 1500 us, da ostane znotraj 40000 vzorcev.
+
+Privzeto so vključeni šibki pull-down upori, da nepovezani vhodi mirujejo.
+Za linije z zunanjimi pull-up upori oziroma merjenje brez notranjih uporov:
+  python meritve/capture.py --pull none
+
+Po potrebi notranji pull-up:
+  python meritve/capture.py --pull up
+
+Shrani brez odpiranja PulseView:
+  python meritve/capture.py --no-open
+
+Začni brez čakanja na ENTER:
+  python meritve/capture.py --yes
+
+Ročna izbira serijskega priključka:
+  python meritve/capture.py --port /dev/ttyACM0
+  Številka ttyACM se po odklopu lahko spremeni; privzeta samodejna izbira je
+  zato priročnejša. Skripta izbere ESP32, ne serijskega priključka ST-LINK.
+
+Vse možnosti:
+  python meritve/capture.py --help
+
+5. HITROST IN REZULTATI
+-----------------------
+Novi program shrani tudi dejanski čas vsakega vzorca. Ciljni korak lahko
+nadziraš med 10 in 1000000 us; največ je 40000 časovno označenih vzorcev.
+Trajanje s podanim korakom ne sme preseči: 40000 * korak / 1000000 sekund.
+Če koraka ne podaš, se za dolge zajeme prilagodi samodejno; privzeto je 1 ms.
+
+Primeri ciljnih hitrosti:
+  1000 us = 1 ms = 1000 vzorcev/s; za tipko in počasne LED
+   100 us = 10000 vzorcev/s; največ 4 s zajema
+    10 us = 100000 vzorcev/s; največ 0,4 s zajema
+
+Za kratek impulz ali PWM potrebuješ več vzorcev čez njegovo najkrajšo fazo.
+Izberi korak približno 10- do 20-krat krajši od te faze. Ciljna hitrost je
+največja želena hitrost vzorčenja; prekinitve na ESP32 lahko povzročijo
+daljše razmike. Skripta jih izpiše in shrani. Pri hitrem zajemu preveri
+max_gap_us in missed_slots v rezultati.json. Rob se zazna ob vzorčenju;
+impulz, ki v celoti pade med dva vzorca, lahko ostane nezaznan.
+
+Vsak preizkus se shrani v:
+  meritve/zajemi/DATUM_URA_IME/
+
+V mapi so:
+  zajem.sr          izvorni zajem za neposredno odpiranje v PulseView
+  zajem.vcd         isti zaznani robovi v formatu VCD
+  rezultati.json    nastavitve, dejanski razmiki in meritve vsakega kanala
+  robovi.csv        signal, čas roba v us in stanje po robu
+  pulseview.log     izpis PulseView, če ga skripta samodejno odpre
+
+Izpis pokaže število robov, trajanja celotnih visokih faz in, če je signal
+dovolj enakomeren, oceno frekvence ter aktivnega deleža (duty cycle).
+Več meritev je v rezultati.json.
+Začetna in zadnja nepopolna faza se iz merjenja širin izključita.
+
+Mreža shranjevanja .sr in .vcd je 1 us. To ne pomeni merilne ločljivosti
+1 us: to določajo dejanski razmiki vzorcev in izbrani ciljni korak.
+
+6. MERITVE ZA ČASOVNIKE N1
+-------------------------
+Pred meritvijo tipke pritisni RESET na STM32: PE9 sveti, PE15 je ugasnjen.
+
+Perioda PE8 (isto ožičenje kot pri tipki):
+  python meritve/capture.py perioda
+
+Zaporedje kratek -> dolg -> kratek:
+  python meritve/capture.py tipka
+
+Po ENTER izvedi samo:
+  kratek pritisk 100-300 ms: PE9 -> PE10
+  dolg pritisk 700-1000 ms: ostane PE10, prižge se PE15
+  kratek pritisk 100-300 ms: PE10 -> PE9
+Med pritiski počakaj, da je spust potrjen. Do konca zajema lahko miruješ.
+
+Preizkus impulza, krajšega od 30 ms:
+  python meritve/capture.py impulz
+  Ta profil uporablja poseben ukaz 3 in GPIO0 začasno uporabi kot izhod
+  proti PA0. Uporabi samo priklop GPIO0 -> vhod PA0 iz te naloge.
+  RESET na STM32, ENTER, prvih 5 sekund ne pritiskaj. Po približno 2 s
+  ESP32 ustvari kratek impulz, ki mora ostati brez dogodka. Nato naredi
+  en običajen kratek pritisk. PE8 ves čas utripa. Dolžino impulza preveri
+  v zajemu; pri prvem opravljenem preizkusu je bila izmerjena 13 ms.
+
+Običajni profili univerzalno, perioda in tipka uporabljajo samo vhode.
+Za impulz se zaradi združljivosti uporablja korak 1 ms in trajanje 30 s.
+
+7. STM32: PREVAJANJE IN NALAGANJE
+---------------------------------
+  cd /home/zan/Documents/FERI/casovnik
+  make -j4
+  ./upload.sh
+
+Enakovredno nalaganje brez skripte:
+  st-flash --reset write build/casovnik.bin 0x08000000
+
+Ponovno prevajanje od začetka:
+  make clean
+  make -j4
+
+Pri generiranju iz STM32CubeMX:
+  ploščica STM32F3Discovery; prevajalnik Makefile
+  RCC: HSE Bypass, vhod 8 MHz, PREDIV /1, PLL x9 -> SYSCLK/HCLK 72 MHz
+  AHB /1, APB1 /2 -> periferija 36 MHz, časovniki APB1 72 MHz
+  APB2 /1; USB delilnik /1.5 -> 48 MHz
+  SYS: Serial Wire, sistemska osnova SysTick
+  PA0: GPIO_Input, Pull-down
+  PE8-PE15: GPIO_Output, Push Pull, No Pull, Low Speed
+  začetni PE9 High; PE8 in PE10-PE15 Low
+  TIM2: Internal Clock, Prescaler 71, Period 999, Up, No Division
+  TIM2 global interrupt: Enabled
+  Keep User Code when re-generating: vključeno
+
+Svojo kodo vpisuj med oznake USER CODE BEGIN/END.
+Če clangd vse označi rdeče: Ctrl+Shift+P -> Developer: Reload Window.
+Projekt vsebuje compile_commands.json in .vscode/settings.json za ARM.
+
+8. KODA STM32 IN ODGOVORI NA ZAGOVORU
+------------------------------------
+Datoteka: Core/Src/main.c
+
+Čase spreminjaš pri konstantah na vrhu:
+  LED_INTERVAL_MS = 100: sprememba PE8 vsakih 100 ms
+  DEBOUNCE_MS = 30: stabilnost za potrditev pritiska in spusta
+  LONG_PRESS_MS = 500: meja med kratkim in dolgim pritiskom
+
+Funkcije:
+  led_tick(): šteje 1-ms prekinitve in preklaplja PE8
+  button_tick(): vzorči PA0, potrjuje stabilnost in meri trajanje
+  handle_press(): kratek pritisk premakne položaj; dolg obrne smer
+  show_position(): atomarno posodobi položajne LED z registrom BSRR
+  HAL_TIM_PeriodElapsedCallback(): vsako 1 ms pokliče obe tick funkciji
+
+Časovna osnova:
+  T = (PSC + 1) * (ARR + 1) / f_TIM
+  T = 72 * 1000 / 72000000 = 0,001 s = 1 ms
+
+Zakaj sta +1? Pred-delilnik in perioda sta v registrih zapisana za 1 manj.
+Zakaj ima TIM2 72 MHz, če je APB1 36 MHz? Pri delilniku APB1, večjem od 1,
+se ura časovnikov podvoji.
+Zakaj PE8 utripa s 5 Hz? Visoka faza 100 ms + nizka 100 ms = perioda 200 ms.
+Zakaj ni HAL_Delay? Vsi zahtevani intervali izhajajo iz prekinitev TIM2.
+Zakaj obdelava ob spustu? Takrat poznamo celotno trajanje; nastane en dogodek.
+Od kod do kod merimo pritisk? Od potrditve pritiska do potrditve spusta.
+Ker sta potrditvi enako dolgi, je to pri stabilni tipki približno enako
+času med njenim naraščajočim in padajočim robom.
+Zakaj 31 ms na meritvi? Spust se potrjuje 30 ms, nato vpliva še vzorčenje.
+Zakaj se pri dolgem pritisku položaj ne premakne? Spremenita se samo smer
+in PE15. Prvi naslednji kratek pritisk uporabi novo smer.
+Zakaj lahko svetijo tri LED? PE8 je referenca, PE9-PE14 položaj in PE15 smer.
+Zakaj GPIO BSRR? V enem zapisu ugasne druge položaje in vklopi izbranega;
+PE8 in PE15 se pri tem ne spreminjata.
+
+Preverjanje celotnega kroga:
+  RESET, šest kratkih pritiskov:
+    PE9 -> PE10 -> PE11 -> PE12 -> PE13 -> PE14 -> PE9
+  dolg pritisk, šest kratkih pritiskov:
+    PE9 -> PE14 -> PE13 -> PE12 -> PE11 -> PE10 -> PE9
+
+9. ESP32: ENKRATNO NALAGANJE IN SPREMEMBE
+----------------------------------------
+Nalaganje univerzalnega programa:
+  python meritve/upload_esp32.py
+
+Samo preverjanje prevajanja:
+  python meritve/upload_esp32.py --build-only
+
+Ročna izbira priključka pri nalaganju:
+  python meritve/upload_esp32.py --port /dev/ttyACM0
+
+Izvorna koda:
+  meritve/esp32_tester/esp32_tester.ino
+Pred nadgradnjo je bila kopija prvotnega programa shranjena ločeno v:
+  ~/.local/state/feri-meritve/
+Na vrhu je seznam pins[] z osmimi merilnimi GPIO. Za uporabo drugih
+izhodov STM32 tega seznama ni treba spreminjati: samo prestavi kable.
+Če spremeniš ESP32 priklope v pins[], program ponovno naloži. Skripta
+od merilnika samodejno prebere njegov vrstni red GPIO priklopov.
+Izogni se USB, napajalnim in zagonskim pinom; običajno uporabi znanih 8.
+
+Arduino IDE nastavitve za ta ESP32:
+  Board: ESP32C6 Dev Module
+  USB CDC On Boot: Enabled
+  Port: Espressif USB JTAG/serial debug unit
+  FQBN: esp32:esp32:esp32c6:CDCOnBoot=cdc
+
+Za pregled serijskih priključkov:
+  ls -l /dev/serial/by-id/
+  python -m serial.tools.list_ports
+
+Preverjanje Python logike brez opreme:
+  python -m unittest discover -s meritve -p test_capture.py -v
+
+10. PULSEVIEW IN ODPRAVLJANJE TEŽAV
+----------------------------------
+Novi zajemi se odprejo sami. Zadnji:
+  python meritve/capture.py --last
+
+Prvotni veljavni meritvi za poročilo:
+  pulseview -c -D -i meritve/casovnik_N1_perioda.sr
+  pulseview -c -D -i meritve/casovnik_N1_tipka.sr
+
+Če odpiraš VCD namesto SR:
+  pulseview -c -D -I vcd -i meritve/casovnik_N1_tipka.vcd
+
+  -c: brez obnavljanja starih sej
+  -D: brez iskanja naprav; odpremo že shranjeno meritev
+Pri odprti datoteki za prikaz ne potrebuješ gumba Run.
+Kolešček miške poveča časovno območje okoli miške.
+Modra ikona dveh kurzorjev vključi časovna markerja. Meri razliko med
+robovoma: dva enaka robova za periodo, naraščajoči/padajoči za širino,
+padajoči PA0 in odziv LED za zakasnitev. Ctrl+S shrani izvorni .sr.
+
+Če so vhodi šumni ali ni pravih odzivov: preveri GND in ohlapne kable,
+GPIO številke in priklop PA0. Preveri izpis --channels/--names.
+Če skripta ne najde ESP32: preveri USB, pravi priključek in --port.
+Če Python sporoči No module named serial, pripravi ločeno okolje:
+  python -m venv ~/.venvs/feri-meritve
+  source ~/.venvs/feri-meritve/bin/activate
+  python -m pip install pyserial
+Ob naslednjem delu v tem okolju ponovi samo ukaz source.
+Če je port zaseden: zapri Serial Monitor in druge skripte, ki ga uporabljajo.
+Če piše stari program: zaženi python meritve/upload_esp32.py.
+Če je zahtevano preveč vzorcev: skrajšaj --seconds ali povečaj --step-us.
+Če so izpuščeni termini ali veliki časovni presledki: povečaj --step-us.
+Pri st-flash težavah: STM32 naj bo priklopljen prek USB ST-LINK.
+Opozorila SyntaxWarning starih dekodirnikov niso isto kot napaka uvoza.
+Pri Failed to read file preveri pot ter odpri z -c in pravo končnico .sr/.vcd.
+
+11. PRVOTNE MERITVE IN ODDAJA
+----------------------------
+Za oddajo so ohranjeni prvotni veljavni zajemi in posnetki; novi univerzalni
+zajemi se shranjujejo ločeno v meritve/zajemi/.
+
+Izmerjeno v nalogi:
+  PE8 nizko/visoko: 100 ms / 100 ms; perioda 200 ms
+  prvi kratek: 916-1046 ms = 130 ms; odziv 1077 ms, zakasnitev 31 ms
+  dolg: 1864-2770 ms = 906 ms; odziv 2801 ms, zakasnitev 31 ms
+  drugi kratek: 3532-3667 ms = 135 ms; odziv 3698 ms, zakasnitev 31 ms
+  PE8 med dolgim pritiskom: 1898-1998 ms = 100 ms
+  neveljaven impulz: 13 ms brez dogodka; naslednji veljavni 303 ms deluje
+
+Poročilo: output/pdf/casovnik_N1_meritve.pdf
+Paket: output/casovnik_N1_oddaja.zip
+Posamezne datoteke: output/oddaja/
+
+Projektni arhiv je brez mape build. Zajema sta .sr iz PulseView.
+Navodila zahtevajo .sal iz Logic2: zamenjavo formata uskladi z izvajalcem.
+Samo preimenovanje končnice ni pretvorba.
+

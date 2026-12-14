@@ -1,0 +1,13 @@
+{
+  "source": "casovnik_N1_impulz.vcd",
+  "sample_interval_ms": 1,
+  "invalid_pulse_start_ms": 2000.0,
+  "invalid_pulse_end_ms": 2013.0,
+  "invalid_pulse_duration_ms": 13.0,
+  "no_position_or_direction_change": true,
+  "next_valid_press_ms": 303.0,
+  "next_valid_response_ms": 4565.0,
+  "next_valid_release_delay_ms": 31.0,
+  "next_valid_position": "PE10",
+  "all_checks_pass": true
+}

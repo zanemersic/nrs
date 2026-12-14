@@ -1,0 +1,37 @@
+{
+  "protocol": "LA2",
+  "missed_slots": 0,
+  "max_lateness_us": 6,
+  "created_at": "2026-12-13T19:28:06.363446+01:00",
+  "profile": "univerzalno",
+  "sample_count": 30000,
+  "requested_step_us": 10,
+  "duration_us": 300003,
+  "min_gap_us": 5,
+  "max_gap_us": 15,
+  "pull": "down",
+  "channels": [
+    {
+      "name": "PE08",
+      "channel": 1,
+      "gpio": 1
+    }
+  ],
+  "signals": [
+    {
+      "name": "PE08",
+      "initial": 1,
+      "final": 0,
+      "edge_count": 3,
+      "high_us": [
+        100000
+      ],
+      "low_us": [
+        100000
+      ],
+      "period_us": [],
+      "frequency_hz": null
+    }
+  ],
+  "storage_note": "Mreza SR je 1 us; merilno locljivost dolocajo dejanski razmiki vzorcev."
+}

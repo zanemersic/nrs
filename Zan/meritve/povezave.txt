@@ -1,0 +1,16 @@
+Podrobna navodila, vse komande in priklopi so v ../help.txt.
+
+STM32F3Discovery       ESP32-C6       Kanal
+GND                   GND
+PA0                   GPIO0          D0
+PE08                  GPIO1          D1
+PE09                  GPIO2          D2
+PE10                  GPIO3          D3
+PE15                  GPIO6          D4
+poljuben signal       GPIO7          D5
+poljuben signal       GPIO10         D6
+poljuben signal       GPIO11         D7
+
+Najhitreje: python meritve/capture.py
+Naloga N1: python meritve/capture.py tipka
+Zajem se shrani v novo mapo meritve/zajemi/ in sam odpre v PulseView.
